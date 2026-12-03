@@ -26,7 +26,7 @@ Smart VCard 是一个**纯浏览器运行的 vCard 名片工坊**：把联系方
 当前版本经历两轮加固（2026-11-08 首交付 → 2026-11-10 补充轮 → 2026-11-12 第二轮正式化），在保留核心场景（双语表单 → 实时二维码 → 下载 .vcf/PNG）的同时：
 
 1. **修复真实缺陷**：分享链接解析、base64 解码、二维码可扫性（墨迹几何 / PNG 光栅化 / 密度下限）、草稿自动保存循环、导出再导入丢字段、Logo 串位与丢失、残缺地址垃圾行等 20 项。
-2. **同类项目调研借鉴**：GitHub/Gitee 两阶段调研（185 候选 → 6 个深读），21 条借鉴点落地 13 项——像素级解码回环测试、静态隔离守卫、LF 二维码载荷、矢量 PDF 导出、复制二维码图片、字数计数器、引号参数解析等。
+2. **同类项目调研借鉴**：GitHub 两阶段调研（185 候选 → 6 个深读），21 条借鉴点落地 13 项——像素级解码回环测试、静态隔离守卫、LF 二维码载荷、矢量 PDF 导出、复制二维码图片、字数计数器、引号参数解析等。
 3. **视觉体系**：以「靛格制签 / Indigo Grid」重写所有页面、标题与图标（冷画布、墨蓝、靛蓝主色、无衬线粗体、圆角投影）；保留全部业务功能。
 
 代码托管于 GitHub，CI 在 Ubuntu / Windows / macOS 上执行同一套质量门禁，并额外构建 Docker 镜像做冒烟测试；推送 `v*` Tag 后自动发布静态包与容器镜像。
@@ -214,13 +214,20 @@ smart-vcard/
 
 ## 许可与信息
 
-开发者：智维ITMSKY  
-版权：Copyright (C) 2026 智维ITMSKY  
-官网：http://www.itmsky.com  
-许可证：GNU Affero General Public License v3.0 or later（AGPL-3.0-or-later，见 LICENSE）  
+开发者：智维ITMSKY
+
+版权：Copyright (C) 2026 智维ITMSKY
+
+官网：http://www.itmsky.com
+
+许可证：GNU Affero General Public License v3.0 or later（AGPL-3.0-or-later，见 LICENSE）
+
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-> 本程序是自由软件：你可以遵照 GNU Affero 通用公共许可证第3版或后续版本的规定，重新分发和/或修改它。  
-> 本程序旨在广泛共享，但不提供任何担保；甚至不包含适销性和特定用途适用性的默示保证。详情请参阅 GNU Affero General Public License。  
-> 如果你修改本程序并通过网络向公众提供服务（SaaS、Web、API等在线服务），你必须向该服务的使用者提供对应修改后的完整源代码。  
-> 你应当随本程序一同收到 GNU Affero General Public License 的副本；如未收到，详见 <https://www.gnu.org/licenses/>。
+本程序是自由软件：你可以遵照 GNU Affero 通用公共许可证第3版或后续版本的规定，重新分发和/或修改它。
+
+本程序旨在广泛共享，但不提供任何担保；甚至不包含适销性和特定用途适用性的默示保证。详情请参阅 GNU Affero General Public License。
+
+如果你修改本程序并通过网络向公众提供服务（SaaS、Web、API等在线服务），你必须向该服务的使用者提供对应修改后的完整源代码。
+
+你应当随本程序一同收到 GNU Affero General Public License 的副本；如未收到，详见 https://www.gnu.org/licenses/。

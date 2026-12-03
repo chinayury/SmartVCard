@@ -2,6 +2,10 @@
 
 本文件只追加，不修改历史记录。
 
+## [Unreleased]
+
+- 代码托管统一使用 GitHub，不再使用 GitLab 或 Gitee；README 许可与信息按 AGPL-3.0-or-later 完整声明展示。
+
 ## [0.10.6] — 2026-12-03
 
 - 本地源码 ZIP 补齐 `LICENSE`、`NOTICE` 和 Docker Compose 部署文件。缺少这些文件或路径经过链接时，打包会停止并提示文件名。

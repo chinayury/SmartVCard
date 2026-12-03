@@ -1,5 +1,5 @@
-import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { lstatSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { basename, join, relative, sep } from "node:path";
 import { deflateRawSync } from "node:zlib";
 
 /**
@@ -14,6 +14,9 @@ import { deflateRawSync } from "node:zlib";
  */
 
 const ROOT = process.cwd();
+// Ship only the deployment files used by the documented Compose build.
+// Other files under deploy/ may belong to a local installation.
+const REQUIRED = ["LICENSE", "NOTICE", ".dockerignore", "Dockerfile", "docker-compose.yml", "deploy/nginx.conf"];
 const INCLUDE = [
  "src",
  "public",
@@ -33,7 +36,13 @@ const INCLUDE = [
  "vite.config.ts",
 ];
 
-const EXCLUDE = [/node_modules/, /(^|\/)\.git(\/|$)/, /\.log$/, /\.zip$/, /\.tmp$/];
+// This walk is independent of Git and Docker ignore rules. Only the root
+// environment template belongs in the delivery archive.
+const EXCLUDE = [
+ /^(node_modules|\.git|SmartVCard-secrets|config\.json)$/i,
+ /^\.env(?:\.|$)/i,
+ /\.(log|zip|tmp|key|pem|p12|pfx)$/i,
+];
 
 const CRC_TABLE = (() => {
  const table = new Uint32Array(256);
@@ -67,25 +76,45 @@ function dosDateTime(date) {
 function walk(entryPath) {
  const absolute = join(ROOT, entryPath);
  const rel = relative(ROOT, absolute).split(sep).join("/");
- if (EXCLUDE.some((pattern) => pattern.test(rel))) return [];
+ const name = basename(absolute);
+ if (rel !== ".env.example" && EXCLUDE.some((pattern) => pattern.test(name))) return [];
 
  let info;
  try {
- info = statSync(absolute);
+ info = lstatSync(absolute);
  } catch {
  return [];
  }
+ if (info.isSymbolicLink()) return [];
  if (info.isDirectory()) {
  return readdirSync(absolute).flatMap((child) => walk(join(entryPath, child)));
  }
  return info.isFile() ? [{ absolute, name: rel, mtime: info.mtime }] : [];
 }
 
-const files = INCLUDE.flatMap(walk).sort((a, b) => a.name.localeCompare(b.name));
-if (!files.length) {
- console.error("No files matched; run from the project root.");
- process.exit(1);
+function requiredFile(name) {
+ // Check each parent before descending so a linked deploy/ cannot redirect reads.
+ let absolute = ROOT;
+ const parts = name.split("/");
+ for (const part of parts.slice(0, -1)) {
+ absolute = join(absolute, part);
+ if (!lstatSync(absolute, { throwIfNoEntry: false })?.isDirectory()) return null;
+ }
+ absolute = join(ROOT, name);
+ const info = lstatSync(absolute, { throwIfNoEntry: false });
+ return info?.isFile() ? { absolute, name, mtime: info.mtime } : null;
 }
+
+const files = INCLUDE.flatMap(walk);
+for (const name of REQUIRED) {
+ const file = requiredFile(name);
+ if (!file) {
+  console.error(`Missing or linked delivery file: ${name}. Run from the project root.`);
+  process.exit(1);
+ }
+ files.push(file);
+}
+files.sort((a, b) => a.name.localeCompare(b.name));
 
 const localParts = [];
 const centralParts = [];

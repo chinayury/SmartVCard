@@ -34,7 +34,7 @@ jobs:
         run: npm run lint
       - name: Build (typecheck + bundle)
         run: npm run build
-      - name: Test (102 tests, including dist security guards)
+      - name: Run tests including dist security guards
         run: npm test
 
   docker:

@@ -71,7 +71,7 @@ Smart VCard 是一个**纯浏览器运行的 vCard 名片工坊**：把联系方
 
 ### PWA 与离线
 
-- 可安装到主屏；预缓存全部构建产物，离线可用。
+- 在 HTTPS 或本机 localhost 上打开生产构建，等待 Service Worker 缓存完成后即可离线使用。支持安装的浏览器还可将应用添加到主屏。
 - 内含 192/512 PNG 图标、maskable 图标、Apple touch icon（`npm run icons` 重新生成）。
 - 应用级 CSP、禁止 `object`/`frame`/外部脚本、不允许第三方请求——由 dist 静态隔离守卫测试持续断言。
 
@@ -89,7 +89,7 @@ Smart VCard 是一个**纯浏览器运行的 vCard 名片工坊**：把联系方
 | 路由 | react-router-dom 7 | HashRouter 适配静态部署 |
 | SEO | @unhead/react | 标题与 description |
 | PWA | vite-plugin-pwa | 预缓存 + 安装 |
-| 测试 | node:test + jsQR | 102 项，含解码回环与安全守卫 |
+| 测试 | node:test + jsQR | 含二维码解码回环与构建产物安全检查 |
 
 ## 快速开始
 
@@ -129,7 +129,7 @@ docker compose ps
 ```
 
 - 端口可用环境变量覆盖：`SMARTVCARD_PORT=9090 docker compose up -d`。
-- 镜像采用两阶段构建：Node 22 执行 `npm ci && npm run build`，产物由 Nginx 1.27 Alpine 托管；`/healthz` 供容器与 CI 探活。
+- Docker 使用 Node 构建静态文件，再由 Nginx 托管。基础镜像见 [Dockerfile](Dockerfile)，容器和 CI 通过 `/healthz` 检查服务状态。
 - 不想用容器时，把 `dist/` 交给任意静态托管即可（Nginx / COS / OSS / Vercel / GitHub Pages）。
 
 ## 目录结构
@@ -153,7 +153,7 @@ smart-vcard/
 │ ├── i18n/locales/{en,zh}.json
 │ ├── lib/               # vcard / vcardParse / vcardTypes / cardShare / qr / pdf / schema / text / safety / settings / constants / version / download / toastContext
 │ └── pages/             # Home / Generator / About / PublicCardView / NotFound
-├── tests/               # node:test 单元 / 契约 / 解码 / 安全守卫测试（11 个文件，102 项）
+├── tests/               # node:test 单元 / 契约 / 解码 / 安全守卫测试
 ├── docs/                # 5 篇标准交付文档
 ├── deploy/nginx.conf    # 静态托管与反向代理配置（容器内使用）
 ├── .github/workflows/   # CI（三平台质量门禁 + Docker 冒烟）与 Release 流水线
@@ -175,7 +175,7 @@ smart-vcard/
 | 命令 | 用途 |
 |---|---|
 | `npm run dev` | 启动开发服务 |
-| `npm test` | 运行全部测试（160 项，内存受限时加 `--test-concurrency=1`） |
+| `npm test` | 运行全部测试（内存受限时，给 Node 测试运行器设置 `--test-concurrency=1`） |
 | `npm run test:watch` | 监听模式跑测试 |
 | `npm run lint` | ESLint 静态检查 |
 | `npm run typecheck` | TypeScript 类型检查 |
@@ -187,7 +187,7 @@ smart-vcard/
 
 ## 质量基线
 
-- 测试 **160 项**通过（vcard / vcardParse / roundTrip / qr / qrDecode / schema / settings / text / i18n / security / cardShare / backup / crypto / printSheet / mecard / htmlCard / cardLibrary）。
+- 测试覆盖名片导入导出、二维码解码、加密分享、备份恢复和构建产物安全检查。
 - `tsc -b` 与 `eslint .` 零告警。
 - 生产依赖 `npm audit --omit=dev` **0 漏洞**。
 - 质量门禁本地复现：`npm run verify`。
